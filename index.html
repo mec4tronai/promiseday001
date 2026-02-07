@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Promise Day Exclusive</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Great+Vibes&family=Lato:wght@300;400&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --navy-deep: #051021;
+            --navy-light: #12223d;
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --rose: #e6a4b4;
+            --glass: rgba(255, 255, 255, 0.05);
+            --border: rgba(212, 175, 55, 0.3);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            background-color: var(--navy-deep);
+            background-image: radial-gradient(circle at 50% -20%, #1a3a6c 0%, var(--navy-deep) 70%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            font-family: 'Lato', sans-serif;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* --- 1. The Opening Scene (Box) --- */
+        #intro-scene {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 100;
+            background: var(--navy-deep);
+            transition: opacity 1s ease;
+        }
+
+        .gift-box {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+        }
+
+        .gift-box:hover { transform: scale(1.05); }
+
+        .lid {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 50%;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            z-index: 2;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.5);
+            transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .box-body {
+            position: absolute;
+            bottom: 0; left: 0; width: 100%; height: 50%;
+            background: linear-gradient(135deg, #162c52, #1e3c72);
+            z-index: 1;
+        }
+
+        .ribbon-vertical {
+            position: absolute;
+            left: 50%; height: 100%; width: 30px;
+            transform: translateX(-50%);
+            background: linear-gradient(to right, #bf953f, #fcf6ba, #bf953f);
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+
+        .bow {
+            position: absolute;
+            top: -20px; left: 50%;
+            transform: translateX(-50%);
+            font-size: 80px;
+            color: #fcf6ba;
+            text-shadow: 0 0 15px var(--gold);
+            z-index: 3;
+            transition: opacity 0.5s;
+        }
+
+        .tap-hint {
+            position: absolute;
+            bottom: -60px;
+            width: 100%;
+            text-align: center;
+            color: var(--gold-light);
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 2px;
+            animation: pulse 2s infinite;
+        }
+
+        /* --- 2. Main Content --- */
+        #main-content {
+            display: none; /* Hidden initially */
+            width: 100%;
+            max-width: 600px;
+            padding: 20px;
+            padding-bottom: 100px;
+            opacity: 0;
+            transition: opacity 1.5s ease;
+        }
+
+        .header {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .header h1 {
+            font-family: 'Great Vibes', cursive;
+            font-size: 3.5rem;
+            color: var(--gold);
+            text-shadow: 0 0 10px rgba(212, 175, 55, 0.3);
+        }
+
+        .header p {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--rose);
+            margin-top: 10px;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.1);
+            margin-bottom: 30px;
+            border-radius: 2px;
+        }
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: var(--gold);
+            box-shadow: 0 0 10px var(--gold);
+            transition: width 0.5s ease;
+        }
+
+        /* --- The Interactive Cards --- */
+        .card-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .promise-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 30px;
+            position: relative;
+            cursor: pointer;
+            overflow: hidden;
+            transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            transform: translateY(20px);
+            opacity: 0; /* Staggered fade in */
+        }
+
+        /* The "Locked" State */
+        .promise-card.locked::after {
+            content: "Tap to Reveal Promise";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(5, 16, 33, 0.6);
+            backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--gold);
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 1.2rem;
+            z-index: 10;
+            transition: opacity 0.6s ease;
+        }
+
+        .promise-card.locked:hover {
+            transform: scale(1.02);
+            border-color: var(--rose);
+        }
+
+        /* The Content */
+        .card-icon {
+            font-size: 2rem;
+            margin-bottom: 15px;
+            color: var(--gold);
+            opacity: 0.5;
+            transition: all 0.5s;
+        }
+
+        .card-text {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.3rem;
+            line-height: 1.6;
+            color: #fff;
+            filter: blur(0px); /* Reset */
+            transition: filter 0.5s;
+        }
+
+        .card-footer {
+            margin-top: 15px;
+            font-size: 0.8rem;
+            color: var(--rose);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0;
+            transform: translateY(10px);
+            transition: all 0.5s ease 0.2s;
+        }
+
+        /* Unlocked State Styles */
+        .promise-card.unlocked {
+            background: rgba(212, 175, 55, 0.1);
+            border-color: var(--gold);
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.15);
+            transform: scale(1.02);
+        }
+
+        .promise-card.unlocked .card-icon {
+            opacity: 1;
+            transform: scale(1.1);
+        }
+
+        .promise-card.unlocked .card-footer {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Pop-up Heart Animation */
+        .float-heart {
+            position: absolute;
+            font-size: 20px;
+            color: var(--rose);
+            animation: floatUp 1.5s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-100px) scale(2); opacity: 0; }
+        }
+
+        @keyframes pulse { 0% { opacity: 0.6; } 50% { opacity: 1; } 100% { opacity: 0.6; } }
+
+        /* --- Final Button --- */
+        .final-btn-container {
+            margin-top: 40px;
+            text-align: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 1s;
+        }
+
+        .accept-btn {
+            background: linear-gradient(45deg, var(--gold), #f3e5ab);
+            border: none;
+            padding: 15px 50px;
+            border-radius: 50px;
+            color: var(--navy-deep);
+            font-family: 'Playfair Display', serif;
+            font-weight: bold;
+            font-size: 1.1rem;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+            transition: transform 0.2s;
+        }
+
+        .accept-btn:hover { transform: scale(1.1); }
+
+    </style>
+</head>
+<body>
+
+    <audio id="music" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/10/14/audio_9939f792cb.mp3?filename=romantic-piano-122703.mp3" type="audio/mpeg">
+    </audio>
+
+    <div id="intro-scene" onclick="openGift()">
+        <div class="gift-box" id="giftBox">
+            <div class="lid" id="boxLid">
+                <div class="ribbon-vertical"></div>
+            </div>
+            <div class="box-body">
+                <div class="ribbon-vertical"></div>
+            </div>
+            <div class="bow" id="boxBow">🎀</div>
+            <div class="tap-hint">Tap to Open Your Promise</div>
+        </div>
+    </div>
+
+    <div id="main-content">
+        <div class="header">
+            <h1>Happy Promise Day</h1>
+            <p>Tap each card to reveal my vow</p>
+        </div>
+
+        <div class="progress-container">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+
+        <div class="card-stack">
+            
+            <div class="promise-card locked" onclick="revealCard(this, 1)">
+                <div class="card-icon">💍</div>
+                <div class="card-text">
+                    I promise to choose you, over and over again. Even when days are hard, my choice will always be you.
+                </div>
+                <div class="card-footer">Promise #1: Loyalty</div>
+            </div>
+
+            <div class="promise-card locked" onclick="revealCard(this, 2)">
+                <div class="card-icon">✨</div>
+                <div class="card-text">
+                    I promise to be your biggest cheerleader. I will celebrate your wins louder than anyone else.
+                </div>
+                <div class="card-footer">Promise #2: Support</div>
+            </div>
+
+            <div class="promise-card locked" onclick="revealCard(this, 3)">
+                <div class="card-icon">🤝</div>
+                <div class="card-text">
+                    I promise to never go to bed angry. I will always fight <em>for</em> us, not against you.
+                </div>
+                <div class="card-footer">Promise #3: Understanding</div>
+            </div>
+
+            <div class="promise-card locked" onclick="revealCard(this, 4)">
+                <div class="card-icon">♾️</div>
+                <div class="card-text">
+                    I promise to love who you are now, and who you are yet to become.
+                </div>
+                <div class="card-footer">Promise #4: Forever</div>
+            </div>
+
+        </div>
+
+        <div class="final-btn-container" id="finalBtn">
+            <button class="accept-btn" onclick="celebrate()">I Accept Your Promises ❤️</button>
+        </div>
+    </div>
+
+    <canvas id="confetti" style="position:fixed; top:0; left:0; pointer-events:none; z-index:999;"></canvas>
+
+    <script>
+        // --- Variables ---
+        let opened = false;
+        let promisesRevealed = 0;
+        const totalPromises = 4;
+        const music = document.getElementById('music');
+
+        // --- Step 1: Open Box ---
+        function openGift() {
+            if (opened) return;
+            opened = true;
+            
+            // Play Music
+            music.volume = 0.5;
+            music.play().catch(e => console.log("Audio requires interaction"));
+
+            // Animate Box
+            document.getElementById('boxBow').style.opacity = '0';
+            document.getElementById('boxLid').style.transform = 'translateY(-100px) rotate(-10deg)';
+            
+            setTimeout(() => {
+                document.getElementById('intro-scene').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('intro-scene').style.display = 'none';
+                    document.getElementById('main-content').style.display = 'block';
+                    
+                    // Fade in content
+                    setTimeout(() => {
+                        document.getElementById('main-content').style.opacity = '1';
+                        // Stagger cards appearance
+                        const cards = document.querySelectorAll('.promise-card');
+                        cards.forEach((card, index) => {
+                            setTimeout(() => {
+                                card.style.opacity = '1';
+                                card.style.transform = 'translateY(0)';
+                            }, index * 300);
+                        });
+                    }, 100);
+                }, 1000);
+            }, 800);
+        }
+
+        // --- Step 2: Reveal Card Logic ---
+        function revealCard(element, index) {
+            if (!element.classList.contains('locked')) return; // Already opened
+
+            // Unlock visual
+            element.classList.remove('locked');
+            element.classList.add('unlocked');
+            
+            // Floating Heart Effect
+            createFloatingHeart(element);
+
+            // Update Progress
+            promisesRevealed++;
+            const progress = (promisesRevealed / totalPromises) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+
+            // Check if all revealed
+            if (promisesRevealed === totalPromises) {
+                setTimeout(() => {
+                    const btn = document.getElementById('finalBtn');
+                    btn.style.opacity = '1';
+                    btn.style.pointerEvents = 'all';
+                }, 800);
+            }
+        }
+
+        function createFloatingHeart(element) {
+            const heart = document.createElement('div');
+            heart.classList.add('float-heart');
+            heart.innerHTML = '❤️';
+            // Center the heart on the click
+            const rect = element.getBoundingClientRect();
+            heart.style.left = (rect.width / 2) - 10 + 'px';
+            heart.style.top = (rect.height / 2) + 'px';
+            
+            element.appendChild(heart);
+            setTimeout(() => heart.remove(), 1500);
+        }
+
+        // --- Step 3: Celebration ---
+        function celebrate() {
+            const btn = document.querySelector('.accept-btn');
+            btn.innerHTML = "Promises Sealed Forever 💍";
+            btn.style.background = "#fff";
+            
+            // Trigger Confetti
+            const canvas = document.getElementById('confetti');
+            const ctx = canvas.getContext('2d');
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+
+            const particles = [];
+            const colors = ['#d4af37', '#e6a4b4', '#ffffff'];
+
+            for(let i=0; i<150; i++) {
+                particles.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height - canvas.height,
+                    vx: Math.random() * 2 - 1,
+                    vy: Math.random() * 3 + 2,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    size: Math.random() * 8 + 2
+                });
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                particles.forEach(p => {
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    if (p.y > canvas.height) p.y = -10;
+                });
+                requestAnimationFrame(draw);
+            }
+            draw();
+        }
+    </script>
+</body>
+</html>
